@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线尺码换算工具 - 鞋码衣服尺码对照表</title>
+    <meta name="description" content="免费在线尺码换算工具，支持鞋码（中国码/欧码/美码/英码/脚长）、衣服、牛仔裤、内衣、帽子尺码对照表，网购尺码查询不踩坑。">
+    <meta name="keywords" content="鞋码换算,衣服尺码对照表,欧码转中国码,网购尺码查询,牛仔裤尺码,童装尺码">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background-color: #2196F3;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .ad-top {
+            background-color: #fff;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px dashed #ccc;
+            text-align: center;
+            color: #666;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.8rem;
+            border: none;
+            background-color: #e3f2fd;
+            color: #2196F3;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background-color: #2196F3;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: #f5faff;
+            border-radius: 6px;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        th, td {
+            padding: 0.8rem;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #e3f2fd;
+        }
+        .ad-sidebar {
+            display: none;
+            background-color: #fff;
+            padding: 1rem;
+            border: 1px dashed #ccc;
+            color: #666;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        footer {
+            background-color: #fff;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+            border-top: 1px solid #eee;
+        }
+        @media (min-width: 768px) {
+            .content-wrap {
+                display: flex;
+                gap: 1rem;
+            }
+            .main-content {
+                flex: 3;
+            }
+            .ad-sidebar {
+                display: block;
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>在线尺码换算工具</h1>
+        <p>网购尺码不踩坑，一键换算更省心</p>
+    </header>
+
+    <div class="container">
+        <!-- 顶部广告位 -->
+        <div class="ad-top">
+            <!-- 顶部广告代码位置 -->
+            <!-- 例如：百度联盟/Google AdSense 广告代码 -->
+            <p>【广告位 - 顶部】</p>
+        </div>
+
+        <div class="content-wrap">
+            <div class="main-content">
+                <!-- 功能标签页 -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="shoe">鞋码换算</button>
+                    <button class="tab-btn" data-tab="clothes">衣服尺码</button>
+                    <button class="tab-btn" data-tab="jeans">牛仔裤尺码</button>
+                    <button class="tab-btn" data-tab="underwear">内衣/帽子</button>
+                </div>
+
+                <!-- 鞋码换算模块 -->
+                <div class="tab-content active" id="shoe">
+                    <h2>鞋子尺码换算</h2>
+                    <div class="form-group">
+                        <label>选择性别/类型</label>
+                        <select id="shoeType">
+                            <option value="men">男鞋</option>
+                            <option value="women">女鞋</option>
+                            <option value="kids">童鞋</option>
+                            <option value="sport">运动鞋</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>输入尺码</label>
+                        <input type="number" id="shoeInput" placeholder="例如：42 / 38 / 260" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>选择单位</label>
+                        <select id="shoeUnit">
+                            <option value="cn">中国码</option>
+                            <option value="eur">欧码(EUR)</option>
+                            <option value="us">美码(US)</option>
+                            <option value="uk">英码(UK)</option>
+                            <option value="cm">脚长(cm)</option>
+                        </select>
+                    </div>
+                    <button onclick="convertShoe()">一键换算</button>
+                    <div class="result" id="shoeResult"></div>
+                </div>
+
+                <!-- 衣服尺码模块 -->
+                <div class="tab-content" id="clothes">
+                    <h2>衣服尺码对照表</h2>
+                    <div class="form-group">
+                        <label>选择类型</label>
+                        <select id="clothesType">
+                            <option value="women">女装</option>
+                            <option value="men">男装</option>
+                            <option value="kids">童装</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>身高(cm)</label>
+                        <input type="number" id="height" placeholder="例如：165">
+                    </div>
+                    <div class="form-group">
+                        <label>体重(kg)</label>
+                        <input type="number" id="weight" placeholder="例如：55">
+                    </div>
+                    <button onclick="findClothesSize()">查询尺码</button>
+                    <div class="result" id="clothesResult"></div>
+                    <div class="table-container">
+                        <h3>常用尺码参考表</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>尺码</th>
+                                    <th>身高(cm)</th>
+                                    <th>体重(kg)</th>
+                                    <th>胸围(cm)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>S</td><td>155-160</td><td>45-50</td><td>80-84</td></tr>
+                                <tr><td>M</td><td>160-165</td><td>50-55</td><td>84-88</td></tr>
+                                <tr><td>L</td><td>165-170</td><td>55-60</td><td>88-92</td></tr>
+                                <tr><td>XL</td><td>170-175</td><td>60-65</td><td>92-96</td></tr>
+                                <tr><td>XXL</td><td>175-180</td><td>65-70</td><td>96-100</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 牛仔裤尺码模块 -->
+                <div class="tab-content" id="jeans">
+                    <h2>牛仔裤尺码对照表</h2>
+                    <div class="form-group">
+                        <label>输入腰围(cm)</label>
+                        <input type="number" id="waistCm" placeholder="例如：70">
+                    </div>
+                    <button onclick="convertJeans()">换算尺码</button>
+                    <div class="result" id="jeansResult"></div>
+                    <div class="table-container">
+                        <h3>常用牛仔裤尺码表</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>英寸</th>
+                                    <th>市尺</th>
+                                    <th>腰围(cm)</th>
+                                    <th>对应码数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>26</td><td>1尺9</td><td>63-66</td><td>S</td></tr>
+                                <tr><td>27</td><td>2尺0</td><td>66-69</td><td>S</td></tr>
+                                <tr><td>28</td><td>2尺1</td><td>69-72</td><td>M</td></tr>
+                                <tr><td>29</td><td>2尺2</td><td>72-75</td><td>M</td></tr>
+                                <tr><td>30</td><td>2尺3</td><td>75-78</td><td>L</td></tr>
+                                <tr><td>31</td><td>2尺4</td><td>78-81</td><td>L</td></tr>
+                                <tr><td>32</td><td>2尺5</td><td>81-84</td><td>XL</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 内衣/帽子模块 -->
+                <div class="tab-content" id="underwear">
+                    <h2>内衣/帽子尺码参考</h2>
+                    <div class="table-container">
+                        <h3>内衣尺码对照表</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>罩杯</th>
+                                    <th>下胸围(cm)</th>
+                                    <th>上胸围(cm)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>70A</td><td>68-72</td><td>80-82</td></tr>
+                                <tr><td>70B</td><td>68-72</td><td>82-84</td></tr>
+                                <tr><td>75A</td><td>73-77</td><td>85-87</td></tr>
+                                <tr><td>75B</td><td>73-77</td><td>87-89</td></tr>
+                                <tr><td>80A</td><td>78-82</td><td>90-92</td></tr>
+                                <tr><td>80B</td><td>78-82</td><td>92-94</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-container">
+                        <h3>帽子尺码对照表</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>尺码</th>
+                                    <th>头围(cm)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>S</td><td>54-56</td></tr>
+                                <tr><td>M</td><td>56-58</td></tr>
+                                <tr><td>L</td><td>58-60</td></tr>
+                                <tr><td>XL</td><td>60-62</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 侧边栏广告位 -->
+            <div class="ad-sidebar">
+                <!-- 侧边栏广告代码位置 -->
+                <p>【广告位 - 侧边栏】</p>
+            </div>
+        </div>
+
+        <!-- 底部广告位 -->
+        <div class="ad-top">
+            <!-- 底部广告代码位置 -->
+            <!-- 例如：百度联盟/Google AdSense 广告代码 -->
+            <p>【广告位 - 底部】</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>本工具提供免费在线尺码换算，帮助您网购不踩坑。所有数据仅供参考，实际尺码请以商品详情为准。</p>
+        <p>&copy; 2025 在线尺码换算工具</p>
+    </footer>
+
+    <script>
+        // 标签页切换逻辑
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // 鞋码换算核心逻辑
+        function convertShoe() {
+            const type = document.getElementById('shoeType').value;
+            const input = parseFloat(document.getElementById('shoeInput').value);
+            const unit = document.getElementById('shoeUnit').value;
+            const resultDiv = document.getElementById('shoeResult');
+
+            if (isNaN(input)) {
+                resultDiv.innerHTML = '<p style="color:red">请输入有效的尺码</p>';
+                return;
+            }
+
+            let cm = 0;
+            // 先统一换算成脚长cm
+            switch(unit) {
+                case 'cn':
+                    cm = (input + 10) / 2;
+                    break;
+                case 'eur':
+                    cm = (input + 10) / 2;
+                    break;
+                case 'us':
+                    if(type === 'men') cm = (input + 21) / 3;
+                    else if(type === 'women') cm = (input + 20) / 3;
+                    else cm = (input + 18) / 3;
+                    break;
+                case 'uk':
+                    if(type === 'men') cm = (input + 22) / 3;
+                    else if(type === 'women') cm = (input + 21) / 3;
+                    else cm = (input + 19) / 3;
+                    break;
+                case 'cm':
+                    cm = input;
+                    break;
+            }
+
+            // 再换算成其他单位
+            const cn = cm * 2 - 10;
+            const eur = cm * 2 - 10;
+            let us, uk;
+            if(type === 'men') {
+                us = cm * 3 - 21;
+                uk = cm * 3 - 22;
+            } else if(type === 'women') {
+                us = cm * 3 - 20;
+                uk = cm * 3 - 21;
+            } else {
+                us = cm * 3 - 18;
+                uk = cm * 3 - 19;
+            }
+
+            resultDiv.innerHTML = `
+                <h4>换算结果（${type === 'men' ? '男鞋' : type === 'women' ? '女鞋' : type === 'kids' ? '童鞋' : '运动鞋'}）</h4>
+                <p>中国码：${cn.toFixed(1)}</p>
+                <p>欧码(EUR)：${eur.toFixed(1)}</p>
+                <p>美码(US)：${us.toFixed(1)}</p>
+                <p>英码(UK)：${uk.toFixed(1)}</p>
+                <p>脚长：${cm.toFixed(1)} cm</p>
+                <p style="font-size:0.8em;color:#666;margin-top:10px;">注：不同品牌尺码略有差异，建议以脚长为准选购</p>
+            `;
+        }
+
+        // 衣服尺码推荐逻辑
+        function findClothesSize() {
+            const type = document.getElementById('clothesType').value;
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const resultDiv = document.getElementById('clothesResult');
+
+            if (isNaN(height) || isNaN(weight)) {
+                resultDiv.innerHTML = '<p style="color:red">请输入有效的身高和体重</p>';
+                return;
+            }
+
+            let size = 'M';
+            if(type === 'women') {
+                if(height < 160 && weight < 50) size = 'S';
+                else if(height >= 170 || weight >= 60) size = 'L';
+                if(height >= 175 || weight >= 65) size = 'XL';
+            } else if(type === 'men') {
+                if(height < 170 && weight < 60) size = 'M';
+                else if(height >= 175 && weight >= 70) size = 'L';
+                if(height >= 180 && weight >= 75) size = 'XL';
+            } else {
+                if(height < 110) size = '110';
+                else if(height < 120) size = '120';
+                else if(height < 130) size = '130';
+                else if(height < 140) size = '140';
+                else size = '150+';
+            }
+
+            resultDiv.innerHTML = `
+                <h4>推荐尺码</h4>
+                <p>建议尺码：<strong>${size}</strong></p>
+                <p style="font-size:0.8em;color:#666;margin-top:10px;">注：不同版型/品牌差异较大，建议参考商品详情页的具体尺寸表</p>
+            `;
+        }
+
+        // 牛仔裤尺码换算
+        function convertJeans() {
+            const waistCm = parseFloat(document.getElementById('waistCm').value);
+            const resultDiv = document.getElementById('jeansResult');
+
+            if (isNaN(waistCm)) {
+                resultDiv.innerHTML = '<p style="color:red">请输入有效的腰围</p>';
+                return;
+            }
+
+            const inch = Math.round(waistCm / 2.54);
+            const chi = (waistCm / 33.3).toFixed(1);
+            let size = 'M';
+            if(inch <= 27) size = 'S';
+            else if(inch <= 30) size = 'M';
+            else if(inch <= 32) size = 'L';
+            else size = 'XL';
+
+            resultDiv.innerHTML = `
+                <h4>换算结果</h4>
+                <p>腰围：${waistCm} cm</p>
+                <p>对应英寸：${inch} 码</p>
+                <p>对应市尺：${chi} 尺</p>
+                <p>推荐尺码：<strong>${size}</strong></p>
+                <p style="font-size:0.8em;color:#666;margin-top:10px;">注：不同品牌版型差异大，低腰/高腰尺码会有偏差</p>
+            `;
+        }
+    </script>
+</body>
+</html>
